@@ -1,42 +1,43 @@
-import React, { useContext, useState } from 'react'
-import { JournalContext } from '../context/JournalProvider'
-import axios from 'axios'
+import React, { useContext, useState } from "react";
+import { JournalContext } from "../context/JournalProvider";
+import axios from "axios";
+import MDEditor from "@uiw/react-md-editor";
 
 const JournalForm = () => {
   const [journalData, setJournalData] = useState({
-    title: '',
-    description: '',
-  })
+    title: "",
+    description: "",
+  });
 
-  const { backendUrl, fetchAllJorunalData, token } = useContext(JournalContext)
+  const { backendUrl, fetchAllJorunalData, token } = useContext(JournalContext);
   if (!backendUrl) {
-    console.warn('⚠️ backendUrl is not defined in context')
+    console.warn("⚠️ backendUrl is not defined in context");
   }
 
   const handleOnChange = (e) => {
-    const { name, value } = e.target
-    setJournalData({ ...journalData, [name]: value })
-  }
+    const { name, value } = e.target;
+    setJournalData({ ...journalData, [name]: value });
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     try {
       const response = await axios.post(
-        backendUrl + 'journals',
+        backendUrl + "journals",
         {
           title: journalData.title,
           description: journalData.description,
         },
         { headers: { Authorization: `Bearer ${token}` } }
-      )
-      await fetchAllJorunalData()
-      console.log(response.data.message)
+      );
+      await fetchAllJorunalData();
+      console.log(response.data.message);
     } catch (error) {
-      console.error('Journal Entry creation failed due to error :', error)
+      console.error("Journal Entry creation failed due to error :", error);
     } finally {
-      setJournalData({ title: '', description: '' })
+      setJournalData({ title: "", description: "" });
     }
-  }
+  };
 
   return (
     <form
@@ -69,7 +70,7 @@ const JournalForm = () => {
         >
           Description
         </label>
-        <textarea
+        {/* <textarea
           id="description"
           name="description"
           placeholder="Write your thoughts..."
@@ -77,7 +78,13 @@ const JournalForm = () => {
           onChange={handleOnChange}
           value={journalData.description}
           className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-        ></textarea>
+        ></textarea> */}
+        <MDEditor
+          value={journalData.description}
+          onChange={(val) =>
+            setJournalData({ ...journalData, description: val || "" })
+          }
+        />
       </div>
 
       <button
@@ -87,7 +94,7 @@ const JournalForm = () => {
         Save Entry
       </button>
     </form>
-  )
-}
+  );
+};
 
-export default JournalForm
+export default JournalForm;

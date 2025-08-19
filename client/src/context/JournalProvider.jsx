@@ -1,49 +1,49 @@
-import { createContext, useContext, useState, useEffect } from 'react'
-import axios from 'axios'
-export const JournalContext = createContext()
+import { createContext, useContext, useState, useEffect } from "react";
+import axios from "axios";
+export const JournalContext = createContext();
 
 export const JournalProvider = ({ children }) => {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL
+  const backendUrl =
+    import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/";
 
-  const [token, setToken] = useState(localStorage.getItem('token') || null)
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
 
   useEffect(() => {
     if (token) {
-      localStorage.setItem('token', token)
+      localStorage.setItem("token", token);
     } else {
-      localStorage.removeItem('token')
+      localStorage.removeItem("token");
     }
-  }, [token])
+  }, [token]);
 
   const login = (token) => {
-    setToken(token)
-  }
+    setToken(token);
+  };
 
   const logout = () => {
-    setToken(null)
-  }
+    setToken(null);
+  };
 
-  const [allJournalData, setAllJournalData] = useState([])
+  const [allJournalData, setAllJournalData] = useState([]);
 
   const fetchAllJorunalData = async () => {
     try {
-      const response = await axios.get(backendUrl + 'journals/', {
+      const response = await axios.get(backendUrl + "journals/", {
         headers: { Authorization: `Bearer ${token}` },
-      })
+      });
       if (response) {
-        setAllJournalData(response.data.journals)
-        
+        setAllJournalData(response.data.journals);
       } else {
-        console.error(response.message)
+        console.error(response.message);
       }
     } catch (error) {
-      console.error('Unable to fetch the Journals')
+      console.error("Unable to fetch the Journals");
     }
-  }
+  };
 
   useEffect(() => {
-    fetchAllJorunalData()
-  }, [])
+    fetchAllJorunalData();
+  }, []);
 
   const values = {
     allJournalData,
@@ -53,8 +53,8 @@ export const JournalProvider = ({ children }) => {
     logout,
 
     token,
-  }
+  };
   return (
     <JournalContext.Provider value={values}>{children}</JournalContext.Provider>
-  )
-}
+  );
+};

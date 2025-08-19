@@ -1,68 +1,73 @@
-import React, { useEffect, useState, useContext,  } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { JournalContext } from '../context/JournalProvider'
-import axios from 'axios'
+import React, { useEffect, useState, useContext } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { JournalContext } from "../context/JournalProvider";
+
+import axios from "axios";
+import MDEditor from "@uiw/react-md-editor";
 
 const EditForm = () => {
-  const [journalData, setJournalData] = useState({ title: '', description: '' })
-  const params = useParams()
-  const { backendUrl, fetchAllJorunalData, token } = useContext(JournalContext)
+  const [journalData, setJournalData] = useState({
+    title: "",
+    description: "",
+  });
+  const params = useParams();
+  const { backendUrl, fetchAllJorunalData, token } = useContext(JournalContext);
   if (!backendUrl) {
-    console.warn('⚠️ backendUrl is not defined in context')
+    console.warn("⚠️ backendUrl is not defined in context");
   }
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const fetchJournalData = async () => {
     try {
-      const response = await axios.get(backendUrl + 'journals/' + params.id, {
+      const response = await axios.get(backendUrl + "journals/" + params.id, {
         headers: { Authorization: `Bearer ${token}` },
-      })
-      const responseData = await response.data.journal
+      });
+      const responseData = await response.data.journal;
       if (!responseData) {
-        return alert('Journal not found')
+        return alert("Journal not found");
       }
       setJournalData({
         title: responseData.title,
         description: responseData.description,
-      })
+      });
     } catch (error) {
       if (error.response?.status === 401) {
-        localStorage.removeItem('token')
-        window.location.href = '/login'
+        localStorage.removeItem("token");
+        window.location.href = "/login";
       } else {
-        console.error('Unable to fetch the Journals')
+        console.error("Unable to fetch the Journals");
       }
     }
-  }
+  };
   const onChangeHandler = (e) => {
-    const { id, value } = e.target
-    setJournalData({ ...journalData, [id]: value })
-  }
+    const { id, value } = e.target;
+    setJournalData({ ...journalData, [id]: value });
+  };
   const handleOnSubmit = async (e) => {
-    e.preventDefault()
-    if (journalData.title == '' || journalData.description == '') {
-      return window.alert('Please Enter Title and Description')
+    e.preventDefault();
+    if (journalData.title == "" || journalData.description == "") {
+      return window.alert("Please Enter Title and Description");
     }
     try {
       const response = await axios.put(
-        backendUrl + 'journals/' + params.id,
+        backendUrl + "journals/" + params.id,
         {
           title: journalData.title,
           description: journalData.description,
         },
         { headers: { Authorization: `Bearer ${token}` } }
-      )
-      await fetchAllJorunalData()
-      console.log('Journal Updated ', response.data)
-      navigate('/')
+      );
+      await fetchAllJorunalData();
+      console.log("Journal Updated ", response.data);
+      navigate("/");
     } catch (error) {
-      console.error('Error in Updating Journal')
+      console.error("Error in Updating Journal");
     }
-  }
+  };
 
   useEffect(() => {
-    fetchJournalData()
-  }, [])
+    fetchJournalData();
+  }, []);
 
   return (
     <form
@@ -94,12 +99,18 @@ const EditForm = () => {
         >
           Description
         </label>
-        <textarea
-          className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-          name="description"
-          id="description"
+        {/* <textarea
+            className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+            name="description"
+            id="description"
+            value={journalData.description}
+            onChange={onChangeHandler}
+          /> */}
+        <MDEditor
           value={journalData.description}
-          onChange={onChangeHandler}
+          onChange={(val) =>
+            setJournalData({ ...journalData, description: val || "" })
+          }
         />
       </div>
       <button
@@ -109,7 +120,7 @@ const EditForm = () => {
         Save Edit
       </button>
     </form>
-  )
-}
+  );
+};
 
-export default EditForm
+export default EditForm;
